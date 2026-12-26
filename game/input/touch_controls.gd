@@ -1,10 +1,9 @@
 class_name TouchControls
 extends Control
-## Floating stick on the left; drag to look on the right; fire, aim and reload buttons.
+## Floating stick on the left; drag to look on the right; fire, aim, reload and swap buttons.
 ## The fire button also steers the camera, so one thumb can track and shoot.
 
 const RADIANS_PER_POINT := 0.005
-const AIM_LOOK_SCALE := 0.55
 const STICK_RADIUS := 90.0
 const FIRE_RADIUS := 68.0
 const SMALL_RADIUS := 44.0
@@ -12,6 +11,7 @@ const SMALL_RADIUS := 44.0
 const FIRE_OFFSET := Vector2(-150, -170)
 const AIM_OFFSET := Vector2(-300, -110)
 const RELOAD_OFFSET := Vector2(-110, -330)
+const SWAP_OFFSET := Vector2(-240, -290)
 
 const NO_FINGER := -1
 
@@ -52,6 +52,8 @@ func _press(finger: int, at: Vector2) -> void:
 		intent.aim = not intent.aim
 	elif at.distance_to(size + RELOAD_OFFSET) <= SMALL_RADIUS:
 		intent.request_reload()
+	elif at.distance_to(size + SWAP_OFFSET) <= SMALL_RADIUS:
+		intent.request_swap()
 	elif at.x < size.x * 0.45 and _stick_finger == NO_FINGER:
 		_stick_finger = finger
 		_stick_origin = at
@@ -76,14 +78,14 @@ func _drag(event: InputEventScreenDrag) -> void:
 		_stick_position = event.position
 		intent.move = ((event.position - _stick_origin) / STICK_RADIUS).limit_length()
 	elif event.index == _look_finger or event.index == _fire_finger:
-		var look_scale := AIM_LOOK_SCALE if intent.aim else 1.0
-		intent.add_look(event.relative * RADIANS_PER_POINT * look_scale)
+		intent.add_look(event.relative * RADIANS_PER_POINT)
 
 
 func _draw() -> void:
 	_draw_button(FIRE_OFFSET, FIRE_RADIUS, "FIRE", intent.fire)
 	_draw_button(AIM_OFFSET, SMALL_RADIUS, "AIM", intent.aim)
 	_draw_button(RELOAD_OFFSET, SMALL_RADIUS, "RLD", false)
+	_draw_button(SWAP_OFFSET, SMALL_RADIUS, "SWAP", false)
 	if _stick_finger != NO_FINGER:
 		draw_circle(_stick_origin, STICK_RADIUS, Color(1, 1, 1, 0.12))
 		var knob := (_stick_position - _stick_origin).limit_length(STICK_RADIUS)

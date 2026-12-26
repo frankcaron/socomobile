@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponStats" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/weapons/weapon_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/weapons/models/nova.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"nova"
+model = ExtResource("2")
+display_name = "Nova"
+category = "Shotgun"
+blurb = "Nine pellets. Get close, get paid."
+price = 250
+kill_reward = 2.0
+damage = 26.0
+headshot_multiplier = 2.0
+pellets = 9
+range_modifier = 0.6
+max_range = 40.0
+fire_interval = 0.88
+magazine_size = 8
+max_reserve = 32
+reload_seconds = 2.8
+hip_spread_degrees = 3.2
+aim_spread_degrees = 2.4
+move_spread_degrees = 0.6
+recoil_pattern = PackedVector2Array(0, 3.2)
+aim_fov = 55.0
+move_speed = 0.94

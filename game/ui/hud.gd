@@ -2,37 +2,29 @@ class_name Hud
 extends CanvasLayer
 ## Displays game state and reports button presses. Holds no rules.
 
-signal purchase_requested(item: Shop.Item)
-signal next_wave_requested
-signal extract_requested
 signal restart_requested
 
 const HIT_MARKER_SECONDS := 0.12
 const ANNOUNCEMENT_SECONDS := 2.5
 
-var _shop: Shop
-var _shop_buttons := {}
 var _hit_marker_left := 0.0
 var _announcement_left := 0.0
 
+@onready var armory: Armory = $Armory
 @onready var _safe: MarginContainer = $Safe
 @onready var _health: ProgressBar = $Safe/Layout/Health
 @onready var _ammo: Label = $Safe/Layout/Ammo
+@onready var _gun_icon: GunIcon = $Safe/Layout/GunIcon
 @onready var _cash: Label = $Safe/Layout/Cash
 @onready var _status: Label = $Safe/Layout/Status
 @onready var _announcement: Label = $Safe/Layout/Announcement
 @onready var _crosshair: Label = $Crosshair
-@onready var _shop_panel: PanelContainer = $ShopPanel
-@onready var _shop_items: VBoxContainer = $ShopPanel/Rows/Items
-@onready var _extract: Button = $ShopPanel/Rows/Extract
 @onready var _run_over: PanelContainer = $RunOver
 @onready var _run_over_title: Label = $RunOver/Rows/Title
 @onready var _summary: Label = $RunOver/Rows/Summary
 
 
 func _ready() -> void:
-	($ShopPanel/Rows/NextWave as Button).pressed.connect(next_wave_requested.emit)
-	_extract.pressed.connect(extract_requested.emit)
 	($RunOver/Rows/Restart as Button).pressed.connect(restart_requested.emit)
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
@@ -46,39 +38,22 @@ func _process(delta: float) -> void:
 	_announcement.visible = _announcement_left > 0.0
 
 
-func setup_shop(shop: Shop) -> void:
-	_shop = shop
-	for item: Shop.Item in Shop.NAMES:
-		var button := Button.new()
-		button.custom_minimum_size = Vector2(380, 60)
-		button.focus_mode = Control.FOCUS_NONE
-		button.pressed.connect(purchase_requested.emit.bind(item))
-		_shop_items.add_child(button)
-		_shop_buttons[item] = button
-	refresh_shop()
-
-
-func refresh_shop() -> void:
-	for item: Shop.Item in _shop_buttons:
-		var button: Button = _shop_buttons[item]
-		button.text = "%s   $%d" % [Shop.NAMES[item], _shop.price(item)]
-		button.disabled = not _shop.can_afford(item)
-
-
-## Offers extraction when there is cash to bank; pass 0 when leaving isn't possible.
-func set_shop_open(open: bool, bankable := 0) -> void:
-	_shop_panel.visible = open
-	_extract.visible = bankable > 0
-	_extract.text = "Extract and bank $%d" % bankable
-
-
 func set_health(current: float, maximum: float) -> void:
 	_health.max_value = maximum
 	_health.value = current
 
 
-func set_ammo(magazine: int, reserve: int, reloading: bool) -> void:
-	_ammo.text = "RELOADING" if reloading else "%d / %d" % [magazine, reserve]
+func set_weapon(weapon: WeaponState, levels: Dictionary) -> void:
+	_gun_icon.show_gun(weapon.stats, levels)
+
+
+func set_ammo(weapon: WeaponState) -> void:
+	if weapon.is_reloading():
+		_ammo.text = "RELOADING"
+	elif weapon.stats.infinite_reserve:
+		_ammo.text = "%d / ∞" % weapon.magazine
+	else:
+		_ammo.text = "%d / %d" % [weapon.magazine, weapon.reserve]
 
 
 func set_cash(balance: int) -> void:
@@ -100,7 +75,7 @@ func show_hit(headshot: bool) -> void:
 
 
 func show_run_over(title: String, summary: String) -> void:
-	_shop_panel.hide()
+	armory.hide()
 	_crosshair.hide()
 	_run_over_title.text = title
 	_summary.text = summary

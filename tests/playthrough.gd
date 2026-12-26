@@ -1,5 +1,6 @@
 extends SceneTree
-## A bot plays the real game through PlayerIntent: extracts with cash, starts a second run with it, then dies.
+## A bot plays the real game through PlayerIntent: clears waves, buys and upgrades a FAMAS,
+## extracts, starts a second run with it, then dies.
 ## Options after `--`: --shots=DIR saves screenshots (needs a window).
 
 const WAVES_TO_CLEAR := 2
@@ -13,6 +14,7 @@ var _shopped := false
 var _carried := 0
 var _runs := 1
 var _ending := false
+var _failed_checks: PackedStringArray = []
 var _extracted_at := 0.0
 var _start := Vector3.ZERO
 var _farthest := 0.0
@@ -21,7 +23,7 @@ var _farthest := 0.0
 func _initialize() -> void:
 	seed(7)
 	Bank.path = "user://test_bank_playthrough.cfg"
-	Bank.save_balance(0)
+	Bank.clear()
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--shots="):
 			_shots_dir = argument.trim_prefix("--shots=")
@@ -89,18 +91,27 @@ func _shop() -> void:
 	if _shopped or (_shots_dir and _game.waves.intermission_left() > WaveRules.INTERMISSION_SECONDS - 0.5):
 		return
 	_shopped = true
+	var armory := _game.hud.armory
 	var before := _game.wallet.balance
-	var price := _game.shop.price(Shop.Item.MEDKIT)
-	_game.hud.purchase_requested.emit(Shop.Item.MEDKIT)
-	assert(_game.wallet.balance == before - price)
-	assert(_game.player.health.current == Player.MAX_HEALTH)
+	armory.item_requested.emit(Shop.Item.MEDKIT)
+	_expect(_game.wallet.balance == before - Shop.PRICES[Shop.Item.MEDKIT], "medkit charged")
+	_expect(_game.player.health.current == Player.MAX_HEALTH, "medkit healed")
+	if not _game.loadout.owns(&"famas"):
+		_game.wallet.earn(2000)
+		var famas := WeaponCatalog.find(&"famas")
+		armory.select(famas)
+		armory.gun_requested.emit(famas)
+		armory.upgrade_requested.emit(famas, Upgrades.Track.BARREL)
+		armory.upgrade_requested.emit(famas, Upgrades.Track.OPTIC)
+		_expect(_game.player.weapon.stats.id == &"famas", "FAMAS in hand")
+		_expect(_game.player.weapon.stats.damage > famas.damage, "barrel fitted")
 	if _game.waves_cleared >= WAVES_TO_CLEAR:
 		_carried = _game.wallet.balance
 		_ending = true
 		_extracted_at = _elapsed
-		_game.hud.extract_requested.emit()
+		armory.extract_requested.emit()
 	else:
-		_game.hud.next_wave_requested.emit()
+		armory.next_wave_requested.emit()
 
 
 ## True ends the test. After extraction, starts the second run; after death, finishes.
@@ -109,7 +120,9 @@ func _check_ending() -> bool:
 	if not _game.finished or not _game.hud.get_node("RunOver").visible:
 		return _finish("run %d did not end" % _runs)
 	if _runs == 2:
-		return _finish("" if Bank.load_balance() == 0 else "death kept the cash")
+		_expect(Bank.load_balance() == 0, "death empties the bank")
+		_expect(not Bank.load_loadout().owns(&"famas"), "death takes the guns")
+		return _finish("")
 	if _carried == 0 or Bank.load_balance() != _carried:
 		return _finish("extracted with $%d but banked $%d" % [_carried, Bank.load_balance()])
 	if _shots_dir and _elapsed < _extracted_at + 1.0:
@@ -127,6 +140,8 @@ func _check_second_run_then_die() -> void:
 	if _game.wallet.balance != _carried:
 		_finish("second run started with $%d, not $%d" % [_game.wallet.balance, _carried])
 		return
+	_expect(_game.player.weapon.stats.id == &"famas", "FAMAS survives extraction")
+	_expect(_game.loadout.level(&"famas", Upgrades.Track.BARREL) == 1, "upgrade survives extraction")
 	_game.extract()
 	if _game.finished:
 		_finish("extracted without clearing a wave")
@@ -160,7 +175,14 @@ func _shot(label: String) -> void:
 	root.get_texture().get_image().save_png(_shots_dir.path_join(label + ".png"))
 
 
+func _expect(passed: bool, what: String) -> void:
+	if not passed:
+		_failed_checks.append(what)
+
+
 func _finish(error: String) -> bool:
+	if error.is_empty() and not _failed_checks.is_empty():
+		error = "expected: " + ", ".join(_failed_checks)
 	if error.is_empty() and _farthest < 3.0:
 		error = "player never moved"
 	if error.is_empty():

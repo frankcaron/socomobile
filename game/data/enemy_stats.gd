@@ -1,7 +1,7 @@
 class_name EnemyStats
 extends Resource
 
-@export var max_health := 75.0
+@export var max_health := 100.0
 @export var move_speed := 3.0
 @export var attack_range := 16.0
 @export var damage := 8.0

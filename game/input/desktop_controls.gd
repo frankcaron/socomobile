@@ -14,6 +14,8 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("reload"):
 		intent.request_reload()
+	elif event.is_action_pressed("swap"):
+		intent.request_swap()
 	elif event.is_action_pressed("ui_cancel"):
 		_release_mouse()
 	elif event is InputEventMouseMotion and _is_captured():

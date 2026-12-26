@@ -9,6 +9,7 @@ var aim := false
 
 var _look := Vector2.ZERO
 var _reload := false
+var _swap := false
 
 
 ## Radians. Positive x turns right, positive y looks down.
@@ -32,9 +33,20 @@ func consume_reload() -> bool:
 	return result
 
 
+func request_swap() -> void:
+	_swap = true
+
+
+func consume_swap() -> bool:
+	var result := _swap
+	_swap = false
+	return result
+
+
 func clear() -> void:
 	move = Vector2.ZERO
 	fire = false
 	aim = false
 	_look = Vector2.ZERO
 	_reload = false
+	_swap = false

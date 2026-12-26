@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponStats" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/weapons/weapon_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/weapons/models/awp.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"awp"
+model = ExtResource("2")
+display_name = "AWP"
+category = "Sniper"
+blurb = "One shot, one kill. Half bounty."
+price = 1500
+kill_reward = 0.5
+damage = 230.0
+headshot_multiplier = 4.0
+range_modifier = 0.99
+max_range = 120.0
+fire_interval = 1.45
+magazine_size = 5
+max_reserve = 30
+reload_seconds = 3.7
+hip_spread_degrees = 6.0
+aim_spread_degrees = 0.05
+move_spread_degrees = 5.0
+recoil_pattern = PackedVector2Array(0, 4.0)
+aim_fov = 20.0
+move_speed = 0.83

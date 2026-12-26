@@ -20,6 +20,7 @@ Built with [Godot 4.8](https://godotengine.org) and GDScript. The current build 
 | Fire | Left click | FIRE (drag it to steer) |
 | Aim | Hold right click | AIM (toggle) |
 | Reload | R | RLD |
+| Swap gun | Q | SWAP |
 | Release mouse | Esc | |
 
 To see the touch layout on a Mac, run `/Applications/Godot.app/Contents/MacOS/Godot --path . -- --touch`.
@@ -40,4 +41,4 @@ You need Xcode, signed in with your Apple ID.
 scripts/test.sh
 ```
 
-This runs the rule tests, checks the touch controls, then runs a bot that plays the real game: it clears two waves, buys a medkit, extracts, then dies on a second run. GitHub Actions runs the same script on every push.
+This runs the rule tests, checks the touch controls, then runs a bot that plays the real game: it clears two waves, buys and upgrades a FAMAS, extracts, then dies on a second run. GitHub Actions runs the same script on every push.

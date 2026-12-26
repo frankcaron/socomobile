@@ -2,7 +2,7 @@ class_name WaveRules
 ## Difficulty and payout curves. Waves count from 1. Tune the run here.
 
 const MAX_ALIVE := 8
-const INTERMISSION_SECONDS := 20.0
+const INTERMISSION_SECONDS := 45.0
 const FIRST_WAVE_DELAY := 4.0
 const SPAWN_INTERVAL := 1.2
 

@@ -1,42 +1,49 @@
 class_name Shop
 extends RefCounted
-## What cash buys between waves. Prices only; Game applies the effects.
+## What cash buys between waves. Game applies the effect of consumables.
 
-enum Item { AMMO, MEDKIT, DAMAGE }
+enum Item { AMMO, MEDKIT }
 
-const NAMES := {
-	Item.AMMO: "Refill ammo",
-	Item.MEDKIT: "Medkit",
-	Item.DAMAGE: "Rifle damage +20%",
-}
-const BASE_PRICE := { Item.AMMO: 100, Item.MEDKIT: 150, Item.DAMAGE: 300 }
-## Price multiplier applied per previous purchase.
-const PRICE_GROWTH := { Item.AMMO: 1.0, Item.MEDKIT: 1.0, Item.DAMAGE: 1.6 }
+const NAMES := { Item.AMMO: "Refill ammo", Item.MEDKIT: "Medkit" }
+const PRICES := { Item.AMMO: 100, Item.MEDKIT: 150 }
+
+const MAXED := -1
 
 var _wallet: Wallet
-var _purchases := { Item.AMMO: 0, Item.MEDKIT: 0, Item.DAMAGE: 0 }
+var _loadout: Loadout
 
 
-func _init(wallet: Wallet) -> void:
+func _init(wallet: Wallet, loadout: Loadout) -> void:
 	_wallet = wallet
+	_loadout = loadout
 
 
-func price(item: Item) -> int:
-	return roundi(BASE_PRICE[item] * pow(PRICE_GROWTH[item], _purchases[item]))
+func can_afford(cost: int) -> bool:
+	return _wallet.balance >= cost
 
 
-func can_afford(item: Item) -> bool:
-	return _wallet.balance >= price(item)
+func buy_item(item: Item) -> bool:
+	return _wallet.spend(PRICES[item])
 
 
-func buy(item: Item) -> bool:
-	# Count the purchase before paying: paying notifies the UI, which reads the new price.
-	var cost := price(item)
-	if cost > _wallet.balance:
+func buy_gun(stats: WeaponStats) -> bool:
+	if _loadout.owns(stats.id) or not _wallet.spend(stats.price):
 		return false
-	_purchases[item] += 1
-	return _wallet.spend(cost)
+	_loadout.add(stats.id)
+	return true
 
 
-func damage_multiplier() -> float:
-	return 1.0 + 0.2 * _purchases[Item.DAMAGE]
+## MAXED when there is nothing left to buy.
+func upgrade_price(stats: WeaponStats, track: Upgrades.Track) -> int:
+	var level := _loadout.level(stats.id, track)
+	if level >= Upgrades.MAX_LEVEL[track]:
+		return MAXED
+	return Upgrades.price(stats, track, level)
+
+
+func buy_upgrade(stats: WeaponStats, track: Upgrades.Track) -> bool:
+	var cost := upgrade_price(stats, track)
+	if cost == MAXED or not _loadout.owns(stats.id) or not _wallet.spend(cost):
+		return false
+	_loadout.upgrade(stats.id, track)
+	return true

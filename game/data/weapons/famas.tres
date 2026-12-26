@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponStats" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/weapons/weapon_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/weapons/models/famas.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"famas"
+model = ExtResource("2")
+display_name = "FAMAS"
+category = "Assault rifle"
+blurb = "Fires tight three-round bursts."
+price = 650
+kill_reward = 1.0
+damage = 30.0
+range_modifier = 0.96
+fire_interval = 0.075
+burst_count = 3
+burst_delay = 0.16
+magazine_size = 25
+max_reserve = 90
+reload_seconds = 3.3
+hip_spread_degrees = 1.6
+aim_spread_degrees = 0.22
+move_spread_degrees = 2.4
+recoil_pattern = PackedVector2Array(0, 0.3, 0.1, 0.35, -0.1, 0.4, -0.1, 0.3, 0.15, 0.35, -0.15, 0.35, 0.15, 0.3, -0.1, 0.3, 0.05, 0.3)
+aim_fov = 44.0
+move_speed = 0.92

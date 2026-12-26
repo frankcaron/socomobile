@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponStats" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/weapons/weapon_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/weapons/models/ak47.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"ak47"
+model = ExtResource("2")
+display_name = "AK-47"
+category = "Assault rifle"
+blurb = "Hits hard and kicks hard. Learn the spray."
+price = 900
+kill_reward = 1.0
+damage = 36.0
+range_modifier = 0.98
+fire_interval = 0.1
+magazine_size = 30
+max_reserve = 90
+reload_seconds = 2.4
+hip_spread_degrees = 2.0
+aim_spread_degrees = 0.3
+move_spread_degrees = 3.2
+recoil_pattern = PackedVector2Array(0, 0.45, 0.05, 0.7, -0.1, 0.95, -0.1, 1.0, 0.15, 0.9, 0.3, 0.7, 0.45, 0.4, 0.5, 0.2, 0.2, 0.15, -0.5, 0.15, -0.75, 0.1, -0.7, 0.1, -0.4, 0.1, 0.2, 0.1, 0.6, 0.1, 0.6, 0.1)
+aim_fov = 48.0
+move_speed = 0.9

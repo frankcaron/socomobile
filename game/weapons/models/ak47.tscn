@@ -1,0 +1,168 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/weapons/gun_model.gd" id="1"]
+[ext_resource type="Script" path="res://game/weapons/gun_part.gd" id="2"]
+
+[node name="Ak47" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Receiver" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(-0.165, 0.022, -0.165, 0.0836, -0.121, 0.1078, 0.121, 0.1078, 0.165, 0.0924, 0.176, 0.033, 0.066, 0.022)
+width = 0.0418
+bevel = 0.0066
+color = Color(0.22, 0.23, 0.24, 1)
+
+[node name="Stock" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(-0.165, 0.0836, -0.165, 0.033, -0.407, -0.066, -0.44, -0.0616, -0.4466, 0.055, -0.407, 0.0682)
+width = 0.0418
+bevel = 0.0099
+color = Color(0.45, 0.22, 0.09, 1)
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(-0.066, 0.0286, 0.0066, 0.0286, -0.0374, -0.099, -0.099, -0.0836)
+width = 0.0352
+bevel = 0.0088
+color = Color(0.45, 0.22, 0.09, 1)
+
+[node name="TriggerGuard" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(-0.011, -0.022, 0.0594, -0.022, 0.0726, 0.022, 0.0616, 0.022, 0.0528, -0.011, -0.011, -0.011)
+width = 0.0121
+bevel = 0.0022
+color = Color(0.22, 0.23, 0.24, 1)
+
+[node name="LowerHandguard" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(0.176, 0.0286, 0.176, 0.0726, 0.374, 0.0726, 0.374, 0.0396, 0.286, 0.0242)
+width = 0.0484
+bevel = 0.0099
+color = Color(0.45, 0.22, 0.09, 1)
+
+[node name="UpperHandguard" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(0.176, 0.0792, 0.187, 0.11, 0.352, 0.1056, 0.363, 0.0792)
+width = 0.0374
+bevel = 0.0099
+color = Color(0.45, 0.22, 0.09, 1)
+
+[node name="Barrel" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(0.363, 0.0528, 0.627, 0.0528, 0.627, 0.0748, 0.363, 0.0748)
+width = 0.022
+bevel = 0.0077
+color = Color(0.22, 0.23, 0.24, 1)
+
+[node name="GasBlock" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(0.363, 0.0726, 0.363, 0.1034, 0.4026, 0.1034, 0.44, 0.0726)
+width = 0.0264
+bevel = 0.0044
+color = Color(0.1, 0.105, 0.11, 1)
+
+[node name="RearSight" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(0.121, 0.1056, 0.121, 0.1254, 0.143, 0.1254, 0.1716, 0.099)
+width = 0.0198
+bevel = 0.0033
+color = Color(0.1, 0.105, 0.11, 1)
+
+[node name="FrontSight" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(0.5665, 0.0726, 0.583, 0.1364, 0.6094, 0.1364, 0.6204, 0.0726)
+width = 0.0154
+bevel = 0.0033
+color = Color(0.1, 0.105, 0.11, 1)
+
+[node name="SlantBrake" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(0.627, 0.0484, 0.682, 0.0484, 0.66, 0.0792, 0.627, 0.0792)
+width = 0.0286
+bevel = 0.0066
+color = Color(0.32, 0.33, 0.34, 1)
+
+[node name="Magazine" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(0.055, 0.0286, 0.1386, 0.0286, 0.1606, -0.055, 0.2376, -0.1584, 0.1738, -0.2002, 0.0924, -0.088)
+width = 0.0286
+bevel = 0.0044
+color = Color(0.22, 0.23, 0.24, 1)
+track = 1
+stock_only = true
+
+[node name="DrumNeck" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(0.0594, -0.055, 0.1364, -0.055, 0.1364, 0.0286, 0.0594, 0.0286)
+width = 0.0286
+bevel = 0.0044
+color = Color(0.22, 0.23, 0.24, 1)
+track = 1
+
+[node name="DrumMagazine" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(0.1892, -0.11, 0.1823, -0.07548, 0.1628, -0.04622, 0.1335, -0.02667, 0.099, -0.0198, 0.06448, -0.02667, 0.03522, -0.04622, 0.01567, -0.07548, 0.0088, -0.11, 0.01567, -0.1445, 0.03522, -0.1738, 0.06448, -0.1933, 0.099, -0.2002, 0.1335, -0.1933, 0.1628, -0.1738, 0.1823, -0.1445)
+width = 0.0704
+bevel = 0.0099
+color = Color(0.32, 0.33, 0.34, 1)
+track = 1
+
+[node name="HeavyBarrel" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(0.627, 0.0385, 0.792, 0.0385, 0.792, 0.0891, 0.627, 0.0891)
+width = 0.0506
+bevel = 0.01518
+color = Color(0.22, 0.23, 0.24, 1)
+track = 0
+
+[node name="BarrelBand" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(0.66, 0.0341, 0.682, 0.0341, 0.682, 0.0935, 0.66, 0.0935)
+width = 0.0594
+bevel = 0.01265
+color = Color(0.85, 0.6, 0.16, 1)
+track = 0
+min_level = 2
+
+[node name="BarrelCrown" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(0.792, 0.033, 0.847, 0.0374, 0.847, 0.0902, 0.792, 0.0946)
+width = 0.0616
+bevel = 0.01265
+color = Color(0.85, 0.6, 0.16, 1)
+track = 0
+min_level = 3
+
+[node name="Foregrip" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(0.264, 0.0286, 0.319, 0.0286, 0.3036, -0.088, 0.264, -0.088)
+width = 0.0352
+bevel = 0.0044
+color = Color(0.45, 0.22, 0.09, 1)
+track = 2
+
+[node name="SideMount" type="MeshInstance3D" parent="."]
+position = Vector3(0.0253, 0, 0)
+script = ExtResource("2")
+outline = PackedVector2Array(-0.055, 0.066, -0.055, 0.132, 0.033, 0.132, 0.033, 0.066)
+width = 0.0099
+bevel = 0.0044
+color = Color(0.1, 0.105, 0.11, 1)
+track = 3
+
+[node name="ScopeTube" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(-0.11, 0.132, -0.11, 0.176, -0.055, 0.1694, 0.077, 0.1694, 0.132, 0.1826, 0.132, 0.1254, 0.077, 0.1386, -0.055, 0.1386)
+width = 0.0374
+bevel = 0.0121
+color = Color(0.1, 0.105, 0.11, 1)
+track = 3
+
+[node name="ScopeLens" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(0.132, 0.1342, 0.1386, 0.1342, 0.1386, 0.1738, 0.132, 0.1738)
+width = 0.0352
+bevel = 0.0044
+color = Color(0.1, 0.35, 0.6, 1)
+track = 3

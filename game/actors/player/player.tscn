@@ -1,7 +1,6 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://game/actors/player/player.gd" id="1"]
-[ext_resource type="Resource" path="res://game/data/rifle.tres" id="2"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
@@ -9,9 +8,6 @@ height = 1.8
 
 [sub_resource type="StandardMaterial3D" id="uniform"]
 albedo_color = Color(0.27, 0.36, 0.27, 1)
-
-[sub_resource type="StandardMaterial3D" id="gunmetal"]
-albedo_color = Color(0.12, 0.13, 0.14, 1)
 
 [sub_resource type="CapsuleMesh" id="body"]
 material = SubResource("uniform")
@@ -23,10 +19,6 @@ material = SubResource("uniform")
 radius = 0.17
 height = 0.34
 
-[sub_resource type="BoxMesh" id="gun"]
-material = SubResource("gunmetal")
-size = Vector3(0.07, 0.12, 0.8)
-
 [sub_resource type="SphereShape3D" id="probe"]
 radius = 0.2
 
@@ -34,7 +26,6 @@ radius = 0.2
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1")
-weapon_stats = ExtResource("2")
 
 [node name="Shape" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
@@ -51,12 +42,8 @@ mesh = SubResource("head")
 [node name="Pivot" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 
-[node name="Gun" type="MeshInstance3D" parent="Pivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -0.18, -0.35)
-mesh = SubResource("gun")
-
-[node name="Muzzle" type="Marker3D" parent="Pivot/Gun"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.42)
+[node name="Hand" type="Node3D" parent="Pivot"]
+position = Vector3(0.32, -0.24, -0.15)
 
 [node name="Arm" type="SpringArm3D" parent="Pivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.2, 0)
@@ -68,3 +55,11 @@ current = true
 fov = 70.0
 near = 0.1
 far = 150.0
+
+[node name="Back" type="Node3D" parent="."]
+position = Vector3(-0.06, 1.02, 0.36)
+rotation = Vector3(0.87, 1.5708, 0)
+
+[node name="Hip" type="Node3D" parent="."]
+position = Vector3(0.35, 0.78, 0.05)
+rotation = Vector3(-1.4, 0, 0)

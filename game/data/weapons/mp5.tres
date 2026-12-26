@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponStats" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/weapons/weapon_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/weapons/models/mp5.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"mp5"
+model = ExtResource("2")
+display_name = "MP5"
+category = "SMG"
+blurb = "Accurate on the move. Better bounties."
+price = 300
+kill_reward = 1.5
+damage = 27.0
+range_modifier = 0.85
+fire_interval = 0.08
+magazine_size = 30
+max_reserve = 120
+reload_seconds = 2.6
+hip_spread_degrees = 1.5
+aim_spread_degrees = 0.6
+move_spread_degrees = 0.7
+recoil_pattern = PackedVector2Array(0, 0.25, 0.05, 0.3, -0.05, 0.35, -0.15, 0.35, -0.2, 0.3, -0.1, 0.25, 0.1, 0.2, 0.25, 0.15, 0.25, 0.1, 0.1, 0.1, -0.2, 0.1, -0.25, 0.1, 0.05, 0.1, 0.25, 0.1)
+aim_fov = 52.0
+move_speed = 0.98

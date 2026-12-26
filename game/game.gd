@@ -3,7 +3,8 @@ extends Node3D
 ## One run, ending in death or extraction. Connects the arena, player, waves, economy and HUD; the pieces don't know each other.
 
 var wallet := Wallet.new()
-var shop := Shop.new(wallet)
+var loadout := Bank.load_loadout()
+var shop := Shop.new(wallet, loadout)
 var kills := 0
 var waves_cleared := 0
 var finished := false
@@ -18,6 +19,7 @@ func _ready() -> void:
 	player.global_transform = _arena.player_start()
 	player.reset_physics_interpolation()
 	waves.setup(player, _arena.enemy_spawn_points(), self)
+	player.set_loadout(loadout)
 	_add_controls()
 
 	wallet.changed.connect(_on_cash_changed)
@@ -27,33 +29,39 @@ func _ready() -> void:
 	waves.wave_started.connect(_on_wave_started)
 	waves.wave_cleared.connect(_on_wave_cleared)
 	waves.enemy_killed.connect(_on_enemy_killed)
-	hud.setup_shop(shop)
-	hud.purchase_requested.connect(_on_purchase_requested)
-	hud.next_wave_requested.connect(waves.skip_intermission)
-	hud.extract_requested.connect(extract)
+	player.weapon_changed.connect(_show_weapon)
+	_show_weapon()
+
+	var armory := hud.armory
+	armory.setup(wallet, shop, loadout)
+	armory.gun_requested.connect(shop.buy_gun)
+	armory.equip_requested.connect(func(stats: WeaponStats) -> void: loadout.equip(stats.id))
+	armory.upgrade_requested.connect(shop.buy_upgrade)
+	armory.item_requested.connect(_on_item_requested)
+	armory.next_wave_requested.connect(waves.skip_intermission)
+	armory.extract_requested.connect(extract)
 	hud.restart_requested.connect(get_tree().reload_current_scene)
 
 	var carried := Bank.load_balance()
 	if carried > 0:
 		wallet.earn(carried)
 		waves.extend_first_intermission()
-		hud.set_shop_open(true)
+		armory.open("GEAR UP", false)
 
 
 func _process(_delta: float) -> void:
-	var weapon := player.weapon
-	hud.set_ammo(weapon.magazine, weapon.reserve, weapon.is_reloading())
+	hud.set_ammo(player.weapon)
 	if waves.in_wave():
 		hud.set_status("WAVE %d   %d LEFT" % [waves.wave, waves.enemies_left()])
 	else:
 		hud.set_status("NEXT WAVE IN %d" % ceili(maxf(waves.intermission_left(), 0.0)))
 
 
-## Leave alive with everything in the wallet. Only possible between waves, after clearing one.
+## Leave alive with all cash and guns. Only possible between waves, after clearing one.
 func extract() -> void:
 	if finished or waves.in_wave() or waves_cleared == 0:
 		return
-	Bank.save_balance(wallet.balance)
+	Bank.save(wallet.balance, loadout)
 	_end_run()
 	hud.show_run_over("EXTRACTED", "Banked: $%d\nWaves cleared: %d\nKills: %d" % [wallet.balance, waves_cleared, kills])
 
@@ -74,46 +82,44 @@ func _add_controls() -> void:
 
 func _on_cash_changed(balance: int) -> void:
 	hud.set_cash(balance)
-	hud.refresh_shop()
+
+
+func _show_weapon() -> void:
+	hud.set_weapon(player.weapon, loadout.levels(player.weapon.stats.id))
 
 
 func _on_wave_started(wave: int) -> void:
-	hud.set_shop_open(false)
+	hud.armory.hide()
 	hud.announce("WAVE %d" % wave)
 
 
 func _on_wave_cleared(wave: int) -> void:
 	waves_cleared = wave
 	wallet.earn(WaveRules.clear_bonus(wave))
-	hud.announce("WAVE %d CLEARED" % wave)
-	hud.set_shop_open(true, wallet.balance)
+	hud.armory.open("WAVE %d CLEARED" % wave, true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player.intent.clear()
 
 
 func _on_enemy_killed(enemy: Enemy) -> void:
 	kills += 1
-	wallet.earn(enemy.stats.bounty)
+	wallet.earn(roundi(enemy.stats.bounty * player.weapon.stats.kill_reward))
 
 
-func _on_purchase_requested(item: Shop.Item) -> void:
-	if finished or not shop.buy(item):
+func _on_item_requested(item: Shop.Item) -> void:
+	if not shop.buy_item(item):
 		return
-	if waves_cleared > 0:
-		hud.set_shop_open(true, wallet.balance)
 	match item:
 		Shop.Item.AMMO:
-			player.weapon.refill()
+			player.refill_ammo()
 		Shop.Item.MEDKIT:
 			player.health.heal_full()
-		Shop.Item.DAMAGE:
-			player.damage_multiplier = shop.damage_multiplier()
 
 
 func _on_player_died() -> void:
-	Bank.save_balance(0)
+	Bank.clear()
 	_end_run()
-	hud.show_run_over("MISSION FAILED", "Lost: $%d\nWaves cleared: %d\nKills: %d" % [wallet.balance, waves_cleared, kills])
+	hud.show_run_over("MISSION FAILED", "Lost: $%d and your guns\nWaves cleared: %d\nKills: %d" % [wallet.balance, waves_cleared, kills])
 
 
 func _end_run() -> void:

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponStats" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/weapons/weapon_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/weapons/models/usp.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"usp"
+model = ExtResource("2")
+display_name = "USP"
+category = "Pistol"
+blurb = "Never runs out of ammo."
+price = 0
+kill_reward = 1.0
+damage = 35.0
+range_modifier = 0.91
+fire_interval = 0.17
+magazine_size = 12
+max_reserve = 0
+infinite_reserve = true
+reload_seconds = 2.0
+hip_spread_degrees = 1.4
+aim_spread_degrees = 0.4
+move_spread_degrees = 1.0
+recoil_pattern = PackedVector2Array(0.1, 0.6, -0.15, 0.6, 0.1, 0.5, -0.1, 0.5)
+aim_fov = 52.0
+move_speed = 1.0
