@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal purchase_requested(item: Shop.Item)
 signal next_wave_requested
+signal extract_requested
 signal restart_requested
 
 const HIT_MARKER_SECONDS := 0.12
@@ -23,13 +24,16 @@ var _announcement_left := 0.0
 @onready var _crosshair: Label = $Crosshair
 @onready var _shop_panel: PanelContainer = $ShopPanel
 @onready var _shop_items: VBoxContainer = $ShopPanel/Rows/Items
-@onready var _game_over: PanelContainer = $GameOver
-@onready var _summary: Label = $GameOver/Rows/Summary
+@onready var _extract: Button = $ShopPanel/Rows/Extract
+@onready var _run_over: PanelContainer = $RunOver
+@onready var _run_over_title: Label = $RunOver/Rows/Title
+@onready var _summary: Label = $RunOver/Rows/Summary
 
 
 func _ready() -> void:
 	($ShopPanel/Rows/NextWave as Button).pressed.connect(next_wave_requested.emit)
-	($GameOver/Rows/Restart as Button).pressed.connect(restart_requested.emit)
+	_extract.pressed.connect(extract_requested.emit)
+	($RunOver/Rows/Restart as Button).pressed.connect(restart_requested.emit)
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
 
@@ -61,8 +65,11 @@ func refresh_shop() -> void:
 		button.disabled = not _shop.can_afford(item)
 
 
-func set_shop_open(open: bool) -> void:
+## Offers extraction when there is cash to bank; pass 0 when leaving isn't possible.
+func set_shop_open(open: bool, bankable := 0) -> void:
 	_shop_panel.visible = open
+	_extract.visible = bankable > 0
+	_extract.text = "Extract and bank $%d" % bankable
 
 
 func set_health(current: float, maximum: float) -> void:
@@ -92,11 +99,12 @@ func show_hit(headshot: bool) -> void:
 	_hit_marker_left = HIT_MARKER_SECONDS
 
 
-func show_game_over(waves_cleared: int, kills: int) -> void:
+func show_run_over(title: String, summary: String) -> void:
 	_shop_panel.hide()
 	_crosshair.hide()
-	_summary.text = "Waves cleared: %d\nKills: %d" % [waves_cleared, kills]
-	_game_over.show()
+	_run_over_title.text = title
+	_summary.text = summary
+	_run_over.show()
 
 
 ## Keeps the HUD clear of the iPhone's Dynamic Island and home indicator.

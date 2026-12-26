@@ -101,6 +101,17 @@ func test_weapon_partial_reload_from_low_reserve() -> void:
 	check([weapon.magazine, weapon.reserve], [3, 2], "refill")
 
 
+func test_bank_round_trip() -> void:
+	Bank.path = "user://test_bank.cfg"
+	DirAccess.remove_absolute(Bank.path)
+	check(Bank.load_balance(), 0, "no save yet")
+	Bank.save_balance(450)
+	check(Bank.load_balance(), 450, "saved balance")
+	Bank.save_balance(0)
+	check(Bank.load_balance(), 0, "balance after death")
+	DirAccess.remove_absolute(Bank.path)
+
+
 func test_intent_look_is_consumed_once() -> void:
 	var intent := PlayerIntent.new()
 	intent.add_look(Vector2(1, 2))

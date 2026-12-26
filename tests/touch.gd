@@ -8,6 +8,7 @@ var _yaw_before := 0.0
 
 
 func _initialize() -> void:
+	Bank.path = "user://test_bank_touch.cfg"
 	change_scene_to_file("res://game/game.tscn")
 
 

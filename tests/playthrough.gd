@@ -1,5 +1,5 @@
 extends SceneTree
-## A bot plays the real game through PlayerIntent: clears waves, shops, then dies.
+## A bot plays the real game through PlayerIntent: extracts with cash, starts a second run with it, then dies.
 ## Options after `--`: --shots=DIR saves screenshots (needs a window).
 
 const WAVES_TO_CLEAR := 2
@@ -10,13 +10,18 @@ var _elapsed := 0.0
 var _shots_dir := ""
 var _shots_taken := {}
 var _shopped := false
-var _dying := false
+var _carried := 0
+var _runs := 1
+var _ending := false
+var _extracted_at := 0.0
 var _start := Vector3.ZERO
 var _farthest := 0.0
 
 
 func _initialize() -> void:
 	seed(7)
+	Bank.path = "user://test_bank_playthrough.cfg"
+	Bank.save_balance(0)
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--shots="):
 			_shots_dir = argument.trim_prefix("--shots=")
@@ -27,7 +32,8 @@ func _physics_process(delta: float) -> bool:
 	_elapsed += delta
 	if _game == null:
 		_game = current_scene as Game
-		if _game == null or not _game.is_node_ready():
+		# A finished game is the previous run, about to be replaced by the reload.
+		if _game == null or not _game.is_node_ready() or _game.finished:
 			_game = null
 			return false
 		_start = _game.player.global_position
@@ -37,8 +43,8 @@ func _physics_process(delta: float) -> bool:
 			desktop.queue_free()
 	if _elapsed > TIMEOUT_SECONDS:
 		return _finish("timed out in wave %d with %d enemies left" % [_game.waves.wave, _game.waves.enemies_left()])
-	if _dying:
-		return _finish("") if _game.hud.get_node("GameOver").visible else false
+	if _ending:
+		return _check_ending()
 	if _game.player.health.is_dead():
 		return _finish("bot died in wave %d" % _game.waves.wave)
 
@@ -48,6 +54,8 @@ func _physics_process(delta: float) -> bool:
 		_fight()
 	elif _game.waves_cleared > 0:
 		_shop()
+	elif _runs == 2:
+		_check_second_run_then_die()
 	return false
 
 
@@ -87,10 +95,43 @@ func _shop() -> void:
 	assert(_game.wallet.balance == before - price)
 	assert(_game.player.health.current == Player.MAX_HEALTH)
 	if _game.waves_cleared >= WAVES_TO_CLEAR:
-		_dying = true
-		_game.player.health.take_damage(Player.MAX_HEALTH)
+		_carried = _game.wallet.balance
+		_ending = true
+		_extracted_at = _elapsed
+		_game.hud.extract_requested.emit()
 	else:
 		_game.hud.next_wave_requested.emit()
+
+
+## True ends the test. After extraction, starts the second run; after death, finishes.
+func _check_ending() -> bool:
+	_shot("run_over_%d" % _runs)
+	if not _game.finished or not _game.hud.get_node("RunOver").visible:
+		return _finish("run %d did not end" % _runs)
+	if _runs == 2:
+		return _finish("" if Bank.load_balance() == 0 else "death kept the cash")
+	if _carried == 0 or Bank.load_balance() != _carried:
+		return _finish("extracted with $%d but banked $%d" % [_carried, Bank.load_balance()])
+	if _shots_dir and _elapsed < _extracted_at + 1.0:
+		return false
+	print("extracted: %d waves, %d kills, $%d banked" % [_game.waves_cleared, _game.kills, _carried])
+	_runs = 2
+	_ending = false
+	_game.hud.restart_requested.emit()
+	_game = null
+	return false
+
+
+func _check_second_run_then_die() -> void:
+	_ending = true
+	if _game.wallet.balance != _carried:
+		_finish("second run started with $%d, not $%d" % [_game.wallet.balance, _carried])
+		return
+	_game.extract()
+	if _game.finished:
+		_finish("extracted without clearing a wave")
+		return
+	_game.player.health.take_damage(Player.MAX_HEALTH)
 
 
 func _nearest_visible_enemy() -> Enemy:

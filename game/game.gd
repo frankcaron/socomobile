@@ -1,11 +1,12 @@
 class_name Game
 extends Node3D
-## One run. Connects the arena, player, waves, economy and HUD; the pieces don't know each other.
+## One run, ending in death or extraction. Connects the arena, player, waves, economy and HUD; the pieces don't know each other.
 
 var wallet := Wallet.new()
 var shop := Shop.new(wallet)
 var kills := 0
 var waves_cleared := 0
+var finished := false
 
 @onready var player: Player = $Player
 @onready var waves: WaveDirector = $WaveDirector
@@ -29,7 +30,14 @@ func _ready() -> void:
 	hud.setup_shop(shop)
 	hud.purchase_requested.connect(_on_purchase_requested)
 	hud.next_wave_requested.connect(waves.skip_intermission)
+	hud.extract_requested.connect(extract)
 	hud.restart_requested.connect(get_tree().reload_current_scene)
+
+	var carried := Bank.load_balance()
+	if carried > 0:
+		wallet.earn(carried)
+		waves.extend_first_intermission()
+		hud.set_shop_open(true)
 
 
 func _process(_delta: float) -> void:
@@ -39,6 +47,15 @@ func _process(_delta: float) -> void:
 		hud.set_status("WAVE %d   %d LEFT" % [waves.wave, waves.enemies_left()])
 	else:
 		hud.set_status("NEXT WAVE IN %d" % ceili(maxf(waves.intermission_left(), 0.0)))
+
+
+## Leave alive with everything in the wallet. Only possible between waves, after clearing one.
+func extract() -> void:
+	if finished or waves.in_wave() or waves_cleared == 0:
+		return
+	Bank.save_balance(wallet.balance)
+	_end_run()
+	hud.show_run_over("EXTRACTED", "Banked: $%d\nWaves cleared: %d\nKills: %d" % [wallet.balance, waves_cleared, kills])
 
 
 ## Run with `-- --touch` to try the touch layout on a Mac.
@@ -69,7 +86,7 @@ func _on_wave_cleared(wave: int) -> void:
 	waves_cleared = wave
 	wallet.earn(WaveRules.clear_bonus(wave))
 	hud.announce("WAVE %d CLEARED" % wave)
-	hud.set_shop_open(true)
+	hud.set_shop_open(true, wallet.balance)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player.intent.clear()
 
@@ -80,8 +97,10 @@ func _on_enemy_killed(enemy: Enemy) -> void:
 
 
 func _on_purchase_requested(item: Shop.Item) -> void:
-	if not shop.buy(item):
+	if finished or not shop.buy(item):
 		return
+	if waves_cleared > 0:
+		hud.set_shop_open(true, wallet.balance)
 	match item:
 		Shop.Item.AMMO:
 			player.weapon.refill()
@@ -92,5 +111,16 @@ func _on_purchase_requested(item: Shop.Item) -> void:
 
 
 func _on_player_died() -> void:
+	Bank.save_balance(0)
+	_end_run()
+	hud.show_run_over("MISSION FAILED", "Lost: $%d\nWaves cleared: %d\nKills: %d" % [wallet.balance, waves_cleared, kills])
+
+
+func _end_run() -> void:
+	finished = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	hud.show_game_over(waves_cleared, kills)
+	player.intent.clear()
+	player.set_physics_process(false)
+	waves.set_physics_process(false)
+	set_process(false)
+	hud.set_status("")

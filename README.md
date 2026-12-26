@@ -40,4 +40,4 @@ You need Xcode, signed in with your Apple ID.
 scripts/test.sh
 ```
 
-This runs the rule tests, checks the touch controls, then runs a bot that plays the real game: it clears two waves, buys a medkit and dies. GitHub Actions runs the same script on every push.
+This runs the rule tests, checks the touch controls, then runs a bot that plays the real game: it clears two waves, buys a medkit, extracts, then dies on a second run. GitHub Actions runs the same script on every push.

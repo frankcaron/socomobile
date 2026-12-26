@@ -42,6 +42,11 @@ func skip_intermission() -> void:
 	_intermission_left = 0.0
 
 
+## Gives a player who brought cash time to spend it before wave 1.
+func extend_first_intermission() -> void:
+	_intermission_left = WaveRules.INTERMISSION_SECONDS
+
+
 func _physics_process(delta: float) -> void:
 	if _player == null or _player.health.is_dead():
 		return
