@@ -4,7 +4,7 @@
 
 You are one soldier holding a compound. Waves attack, each larger and tougher than the last. Kills and cleared waves pay cash. Between waves you have twenty seconds to choose: spend it, push on, or extract and bank it. Die, and you lose everything you carried.
 
-You can play solo or with friends in the same room.
+You can play solo or with one friend in the same room.
 
 **Pillars**
 
@@ -49,7 +49,8 @@ M1 comes before art on purpose: animation and models are the most expensive work
 - **Placeholder art** until M5.
 - **Cash carries over only if you survive.** You can extract after any cleared wave. A run takes your whole bank in, and death empties it. Damage upgrades last one run.
 - **Quitting mid-run restores the bank you started with.** iOS can close a backgrounded app, and a phone call shouldn't cost your savings. The price is that force-quitting dodges a death.
-- **Co-op is nearby only, over Wi-Fi.** No servers, accounts or matchmaking. One phone hosts and decides every hit and payout; the others send their `PlayerIntent`.
+- **Co-op is nearby only, over Wi-Fi.** No servers, accounts or matchmaking. One phone hosts and decides every hit and payout; the other sends its `PlayerIntent`.
+- **Two players at most, sharing one wallet.** Either can spend from it. Because the cash is shared, both extract together or neither does.
 - **No Bluetooth.** iOS no longer offers peer-to-peer Bluetooth ([Apple engineer, 2025](https://developer.apple.com/forums/thread/809565)).
 
 ## Co-op plan
@@ -61,6 +62,6 @@ Code that assumes one player today: `Enemy.target`, `WaveDirector._player`, and 
 
 ## Open questions
 
-- How many players: two, or up to four?
-- In co-op, is cash shared or separate, and can you revive a downed teammate?
+- In co-op, whose savings go into the shared wallet, and who banks what at extraction? Proposal: pool both banks, split evenly on the way out.
+- Can you revive a downed teammate? Proposal: yes, and the run is lost only when both are down.
 - How realistic is the tone?
