@@ -60,3 +60,15 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# Godot
+.godot/
+*.translation
+# Your copy holds a personal Apple Team ID; start from export_presets.example.cfg
+export_presets.cfg
+
+# Exported builds
+/build/
+
+# macOS
+.DS_Store
