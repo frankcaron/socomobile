@@ -115,7 +115,6 @@ columns = 2
 [node name="Buy" type="Button" parent="Rows/Main/Detail"]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
-focus_mode = 0
 
 [node name="Footer" type="HBoxContainer" parent="Rows"]
 layout_mode = 2
@@ -125,10 +124,8 @@ theme_override_constants/separation = 10
 custom_minimum_size = Vector2(230, 60)
 layout_mode = 2
 size_flags_horizontal = 10
-focus_mode = 0
 
 [node name="NextWave" type="Button" parent="Rows/Footer"]
 custom_minimum_size = Vector2(230, 60)
 layout_mode = 2
-focus_mode = 0
 text = "Start next wave"

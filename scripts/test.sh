@@ -25,5 +25,6 @@ run() {
 run "Import" --import
 run "Unit tests" --script res://tests/unit.gd
 run "Touch controls" --fixed-fps 60 --script res://tests/touch.gd -- --touch
+run "Controller" --fixed-fps 60 --script res://tests/gamepad.gd -- --touch
 run "Bot playthrough" --fixed-fps 60 --script res://tests/playthrough.gd
 echo "All checks passed."

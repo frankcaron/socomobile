@@ -13,15 +13,19 @@ Built with [Godot 4.8](https://godotengine.org) and GDScript. The current build 
 2. In Godot's project list choose **Import** and pick `project.godot`.
 3. Press **Cmd+B** to play. Click the window to capture the mouse.
 
-| Action | Mac | iPhone |
-| --- | --- | --- |
-| Move | WASD | Drag on the left |
-| Look | Mouse | Drag on the right |
-| Fire | Left click | FIRE (drag it to steer) |
-| Aim | Hold right click | AIM (toggle) |
-| Reload | R | RLD |
-| Swap gun | Q | SWAP |
-| Release mouse | Esc | |
+| Action | Mac | iPhone | Controller (either) |
+| --- | --- | --- | --- |
+| Move | WASD | Drag on the left | Left stick |
+| Look | Mouse | Drag on the right | Right stick |
+| Fire | Left click | FIRE (drag it to steer) | RT |
+| Aim | Hold right click | AIM (toggle) | Hold LT |
+| Reload | R | RLD | X |
+| Swap gun | Q | SWAP | Y |
+| Menus | Click | Tap | D-pad or left stick, A to choose |
+| Close or reopen the armory | | | B, ☰ |
+| Release mouse | Esc | | |
+
+Controllers can be connected at any time. The touch buttons hide while you use one and return when you touch the screen.
 
 To see the touch layout on a Mac, run `/Applications/Godot.app/Contents/MacOS/Godot --path . -- --touch`.
 
@@ -41,4 +45,4 @@ You need Xcode, signed in with your Apple ID.
 scripts/test.sh
 ```
 
-This runs the rule tests, checks the touch controls, then runs a bot that plays the real game: it clears two waves, buys and upgrades a FAMAS, extracts, then dies on a second run. GitHub Actions runs the same script on every push.
+This runs the rule tests, checks the touch and controller controls, then runs a bot that plays the real game: it clears two waves, buys and upgrades a FAMAS, extracts, then dies on a second run. GitHub Actions runs the same script on every push.

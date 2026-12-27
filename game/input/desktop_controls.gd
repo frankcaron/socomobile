@@ -6,9 +6,15 @@ const RADIANS_PER_PIXEL := 0.0025
 
 var intent: PlayerIntent
 
+var _moving := false
+
 
 func _process(_delta: float) -> void:
-	intent.move = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	# Idle keys must not overwrite a controller's movement.
+	var move := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if move != Vector2.ZERO or _moving:
+		intent.move = move
+	_moving = move != Vector2.ZERO
 
 
 func _unhandled_input(event: InputEvent) -> void:

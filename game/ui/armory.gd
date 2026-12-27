@@ -13,6 +13,9 @@ const GOLD := Color(0.95, 0.75, 0.3)
 const DIM := Color(1, 1, 1, 0.6)
 const TURN_SPEED := 0.6
 
+## False until the first time it opens, when there is nothing to come back to.
+var has_opened := false
+
 var _wallet: Wallet
 var _shop: Shop
 var _loadout: Loadout
@@ -85,8 +88,13 @@ func setup(wallet: Wallet, shop: Shop, loadout: Loadout) -> void:
 func open(title: String, can_extract: bool) -> void:
 	_title.text = title
 	_can_extract = can_extract
+	has_opened = true
 	select(WeaponCatalog.find(_loadout.primary if _loadout.primary else WeaponCatalog.SIDEARM))
 	show()
+
+
+func focus_selected_gun() -> void:
+	_cards[_selected.id].button.grab_focus()
 
 
 func select(stats: WeaponStats) -> void:
@@ -105,6 +113,23 @@ func refresh() -> void:
 	for stats in WeaponCatalog.ALL:
 		_refresh_card(stats)
 	_refresh_detail()
+	_link_focus()
+
+
+## Fixes the D-pad routes that Godot guesses wrong, such as never reaching Extract.
+func _link_focus() -> void:
+	# From the detail column, left returns to the gun being shown.
+	var card: Button = _cards[_selected.id].button
+	for button: Button in [_buy, _upgrade_buttons[Upgrades.Track.BARREL], _upgrade_buttons[Upgrades.Track.GRIP]]:
+		button.focus_neighbor_left = button.get_path_to(card)
+	# The bottom row runs left to right.
+	var row: Array[Button] = []
+	for child in _footer.get_children():
+		if child is Button and child.visible:
+			row.append(child)
+	for i in row.size() - 1:
+		row[i].focus_neighbor_right = row[i].get_path_to(row[i + 1])
+		row[i + 1].focus_neighbor_left = row[i + 1].get_path_to(row[i])
 
 
 func _refresh_card(stats: WeaponStats) -> void:
@@ -178,6 +203,20 @@ func _show_model(levels: Dictionary) -> void:
 	_preview_camera.size = maxf(bounds.size.y * 1.2, bounds.size.x * 1.1 / aspect)
 
 
+## With a controller, A on a gun jumps to its buy button. A tap or click only selects it.
+func _on_card_pressed(stats: WeaponStats) -> void:
+	select(stats)
+	if _cards[stats.id].button.has_focus(true):
+		_first_enabled_action().grab_focus()
+
+
+func _first_enabled_action() -> Button:
+	for button: Button in [_buy] + _upgrade_buttons.values():
+		if not button.disabled:
+			return button
+	return _buy
+
+
 func _on_buy_pressed() -> void:
 	if _loadout.owns(_selected.id):
 		equip_requested.emit(_selected)
@@ -188,7 +227,9 @@ func _on_buy_pressed() -> void:
 func _add_card(stats: WeaponStats) -> void:
 	var button := _make_button(Vector2(250, 146))
 	button.toggle_mode = true
-	button.pressed.connect(select.bind(stats))
+	button.pressed.connect(_on_card_pressed.bind(stats))
+	# Moving the highlight with a D-pad previews each gun.
+	button.focus_entered.connect(select.bind(stats))
 	_guns.add_child(button)
 
 	var icon := GunIcon.new()
@@ -225,7 +266,6 @@ func _add_stat_bar(stat: String) -> void:
 static func _make_button(minimum: Vector2) -> Button:
 	var button := Button.new()
 	button.custom_minimum_size = minimum
-	button.focus_mode = Control.FOCUS_NONE
 	style_button(button)
 	return button
 
@@ -245,6 +285,12 @@ static func style_button(button: Button, accent := false) -> void:
 			box.set_border_width_all(2)
 			box.border_color = GOLD
 		button.add_theme_stylebox_override(state, box)
+	var focus := StyleBoxFlat.new()
+	focus.draw_center = false
+	focus.set_border_width_all(3)
+	focus.border_color = Color.WHITE
+	focus.set_corner_radius_all(5)
+	button.add_theme_stylebox_override("focus", focus)
 	button.add_theme_stylebox_override("hover", button.get_theme_stylebox("normal"))
 
 

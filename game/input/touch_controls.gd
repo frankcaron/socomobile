@@ -3,6 +3,7 @@ extends Control
 ## Floating stick on the left; drag to look on the right; fire, aim, reload and swap buttons.
 ## The fire button also steers the camera, so one thumb can track and shoot.
 
+const GROUP := &"touch_controls"
 const RADIANS_PER_POINT := 0.005
 const STICK_RADIUS := 90.0
 const FIRE_RADIUS := 68.0
@@ -25,6 +26,7 @@ var _stick_position := Vector2.ZERO
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -36,6 +38,8 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
+		# Hidden while a controller is in use; the first touch brings the buttons back.
+		show()
 		if event.pressed:
 			_press(event.index, event.position)
 		else:

@@ -56,7 +56,7 @@ Each milestone ends with a build on the phone and an honest answer to its questi
 | | Scope | Question |
 | --- | --- | --- |
 | **M0 Greybox loop** (now) | Move, aim, shoot, waves, cash, shop, extraction | Does it run, end to end? |
-| **M1 Feel** | Tune touch controls, aim assist, recoil, sound, hit reactions, frame rate on device | Is shooting one enemy fun? |
+| **M1 Feel** | Tune touch and controller controls, aim assist, recoil, sound, hit reactions, frame rate on device | Is shooting one enemy fun? |
 | **M2 Link** | Two phones join one game over Wi-Fi, greybox only | Does shooting stay responsive for the player who joins? |
 | **M3 Tactics** | Crouch, cover, flanking enemies, a second enemy type | Do you win by moving well? |
 | **M4 Progression** | More guns, finishes and long-term goals for banked cash | Do you want one more run? |
